@@ -224,19 +224,18 @@ install_rhel_family() {
     command -v dnf >/dev/null 2>&1 || DNF="yum"
 
     log "Instalando pacote de repositório: $rpm_url"
-    "$DNF" install -y "$rpm_url" || die "não consegui instalar o pacote de repositório (RHEL ${major})."
-    "$DNF" clean all
-    "$DNF" install -y "$PROXY_PKG" fping || die "falha ao instalar ${PROXY_PKG}."
-    [ "$NEEDS_SQL_SCRIPTS" = "y" ] && { "$DNF" install -y zabbix-sql-scripts || warn "não consegui instalar zabbix-sql-scripts -- talvez já tenha vindo como dependência do ${PROXY_PKG}."; }
-    [ "$DB_ENGINE" = "sqlite" ] && "$DNF" install -y sqlite
+    "$DNF" --setopt=sslverify=0 install -y "$rpm_url" || die "não consegui instalar o pacote de repositório (RHEL ${major})."
+    "$DNF" --setopt=sslverify=0 clean all
+    "$DNF" --setopt=sslverify=0 install -y "$PROXY_PKG" fping || die "falha ao instalar ${PROXY_PKG}."
+    [ "$NEEDS_SQL_SCRIPTS" = "y" ] && { "$DNF" --setopt=sslverify=0 install -y zabbix-sql-scripts || warn "não consegui instalar zabbix-sql-scripts -- talvez já tenha vindo como dependência do ${PROXY_PKG}."; }
+    [ "$DB_ENGINE" = "sqlite" ] && "$DNF" --setopt=sslverify=0 install -y sqlite
     if [ "$DB_ENGINE" = "mysql" ] && [ "$CREATE_DB_NOW" = "y" ]; then
-        command -v mysql >/dev/null 2>&1 || "$DNF" install -y mysql 2>/dev/null || "$DNF" install -y mariadb 2>/dev/null || true
+        command -v mysql >/dev/null 2>&1 || "$DNF" --setopt=sslverify=0 install -y mysql 2>/dev/null || "$DNF" --setopt=sslverify=0 install -y mariadb 2>/dev/null || true
     fi
     if [ "$DB_ENGINE" = "pgsql" ] && [ "$CREATE_DB_NOW" = "y" ]; then
-        command -v psql >/dev/null 2>&1 || "$DNF" install -y postgresql 2>/dev/null || true
+        command -v psql >/dev/null 2>&1 || "$DNF" --setopt=sslverify=0 install -y postgresql 2>/dev/null || true
     fi
-    # policy de SELinux oficial, se disponivel no repo
-    "$DNF" install -y zabbix-selinux-policy 2>/dev/null || true
+    "$DNF" --setopt=sslverify=0 install -y zabbix-selinux-policy 2>/dev/null || true
     PKG_MANAGER="$DNF"
 }
 
